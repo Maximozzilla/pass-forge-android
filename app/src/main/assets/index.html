@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>NoPop PassForge</title><style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;font-family:system-ui,Roboto,sans-serif;padding:calc(14px + env(safe-area-inset-top)) 16px 32px}
+.brand{font-size:12px;letter-spacing:2px;font-weight:700}.brand b{color:#ffd166}h1{margin:2px 0 4px;font-size:31px}.sub{opacity:.78;font-size:14px;margin-bottom:12px;line-height:1.45}
+.card{border-radius:18px;padding:16px;margin-bottom:14px;border:1px solid}h2{font-size:17px;margin:2px 0 10px}
+.btn{border:0;border-radius:12px;padding:14px 10px;font-size:16px;font-weight:700;min-height:54px;cursor:pointer}.btn:active{transform:scale(.98)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}.chip{border-radius:999px;padding:10px 15px;font-size:15px;min-height:48px;border:1px solid;background:transparent;color:inherit;cursor:pointer}
+.chip.on{background:#ffd166;color:#1a1405;border-color:#ffd166;font-weight:700}
+.hud{position:fixed;top:calc(8px + env(safe-area-inset-top));right:10px;font-size:11px;opacity:.55;background:rgba(0,0,0,.35);color:#fff;padding:4px 8px;border-radius:999px;pointer-events:none;z-index:5;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:40px;accent-color:#ffd166}label{font-size:13px;letter-spacing:.5px}
+.toggle{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid rgba(128,128,128,.25);font-size:16px;gap:12px}
+.toggle input{width:27px;height:27px;accent-color:#ffd166;flex:none}.small{font-size:13px;opacity:.75;line-height:1.5}
+.foot{text-align:center;opacity:.65;font-size:12px;margin-top:18px;line-height:1.6}
+
+body{background:#0d1622;color:#eaf2fb}.card{background:#142236;border-color:#2b4a67}.brand{color:#7fd1ff}.chip{border-color:#2b4a67}
+</style></head><body>
+<div class="hud" id="hud">ready</div>
+<div class="brand">NOPOP <b>•</b> AD-FREE GAMES AND APPS</div>
+<h1>🔐 PassForge</h1><div class="sub">Forge a strong password on your phone. Nothing is saved, sent or stored — close the app and it is gone.</div>
+<div class="card"><h2>Your new password</h2>
+<div id="out" style="font-family:ui-monospace,monospace;font-size:19px;word-break:break-all;background:rgba(0,0,0,.3);padding:14px;border-radius:12px;min-height:58px">Tap Forge below</div>
+<div style="height:8px;background:rgba(128,128,128,.3);border-radius:99px;margin:12px 0 6px;overflow:hidden"><div id="bar" style="height:100%;width:0;background:#ff6b6b;transition:width .3s"></div></div>
+<div id="meta" class="small">Strength will appear here.</div>
+<div style="display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:10px;margin-top:12px">
+<button class="btn" id="gen" style="background:#ffd166;color:#1a1405">⚒ Forge</button>
+<button class="btn" id="copy" style="background:#2b4a67;color:#fff">Copy</button>
+<button class="btn" id="clear" style="background:#3a3f4a;color:#fff">Clear</button></div>
+<div id="msg" class="small" style="min-height:20px;margin-top:8px"></div></div>
+<div class="card"><h2>Recipe</h2>
+<div class="chips" id="mode"><button class="chip on" data-m="chars">Characters</button><button class="chip" data-m="words">Passphrase words</button></div>
+<label id="lenLab">Length: 16</label><input type="range" id="len" min="8" max="64" value="16">
+<div id="charOpts">
+<label class="toggle">Uppercase A–Z <input type="checkbox" id="upper" checked></label>
+<label class="toggle">Lowercase a–z <input type="checkbox" id="lower" checked></label>
+<label class="toggle">Digits 0–9 <input type="checkbox" id="digits" checked></label>
+<label class="toggle">Symbols !@#$… <input type="checkbox" id="symbols" checked></label>
+<label class="toggle">Avoid look-alikes (0 O 1 l I) <input type="checkbox" id="noAmb" checked></label></div>
+<label class="toggle">Auto-clear after 60 seconds <input type="checkbox" id="autoClear" checked></label>
+<p class="small">Only these recipe choices are remembered on this device. Passwords themselves are <b>never</b> written to storage — there is no vault in PassForge. Use a password manager to keep them.</p></div>
+<div class="card"><h2>Check a password</h2>
+<input id="check" type="password" autocomplete="off" placeholder="Type or paste to check (not saved)" style="width:100%;padding:14px;border-radius:12px;border:1px solid #2b4a67;background:rgba(0,0,0,.3);color:#fff;font-size:16px;min-height:54px">
+<div style="height:8px;background:rgba(128,128,128,.3);border-radius:99px;margin:12px 0 6px;overflow:hidden"><div id="cbar" style="height:100%;width:0;background:#ff6b6b"></div></div>
+<div id="cmeta" class="small">Checked locally, as you type. Nothing leaves the phone.</div>
+<button class="btn" id="showCheck" style="background:#2b4a67;color:#fff;width:100%;margin-top:10px">Show / hide</button></div>
+
+<div class="foot">NoPop — AD-FREE GAMES AND APPS<br>No ads. No popups. Just play.<br>By Maximozzilla · Works offline</div>
+<script>
+const WORDS="amber apple arrow aspen atlas autumn bamboo beacon berry birch breeze bridge brook canyon cedar comet copper coral cosmic creek crystal dawn delta desert dolphin ember falcon fern fjord flint forest frost galaxy garden glacier harbor hazel heron island ivory jasper juniper lagoon lantern laurel lilac lotus lunar maple marble meadow meteor mist moon moss nectar north oasis ocean olive onyx opal orchard pebble pine plum prairie quartz quill rain raven reed ridge river robin rocket rowan ruby sage sand sapphire scarlet sequoia shadow shell silver sky solar sparrow spruce star stone storm stream summit sun talon teal thistle tide timber topaz trail tulip tundra umber valley velvet violet vista walnut wave willow wind winter wren yellow zephyr".split(" ");
+function randInt(max){ // unbiased, crypto only
+  if(max<=0)throw new Error("max"); const lim=Math.floor(4294967296/max)*max; const a=new Uint32Array(1);
+  do{crypto.getRandomValues(a)}while(a[0]>=lim); return a[0]%max;
+}
+function pools(o){
+  let p={upper:"ABCDEFGHIJKLMNOPQRSTUVWXYZ",lower:"abcdefghijklmnopqrstuvwxyz",digits:"0123456789",symbols:"!@#$%^&*()-_=+[]{};:,.<>?/"};
+  if(o.noAmb){p.upper=p.upper.replace(/[OI]/g,"");p.lower=p.lower.replace(/[lo]/g,"");p.digits=p.digits.replace(/[01]/g,"");}
+  return Object.keys(p).filter(k=>o[k]).map(k=>p[k]);
+}
+function generate(o){
+  if(o.mode==="words"){const n=Math.max(3,Math.min(8,o.words||4));const w=[];for(let i=0;i<n;i++)w.push(WORDS[randInt(WORDS.length)]);
+    let s=w.join("-"); if(o.digits)s+=randInt(100); return s;}
+  const ps=pools(o); if(!ps.length)throw new Error("Pick at least one character type");
+  const len=Math.max(8,Math.min(64,o.len||16)); const all=ps.join(""); const chars=[];
+  ps.forEach(p=>chars.push(p[randInt(p.length)])); // guarantee each chosen class
+  while(chars.length<len)chars.push(all[randInt(all.length)]);
+  for(let i=chars.length-1;i>0;i--){const j=randInt(i+1);[chars[i],chars[j]]=[chars[j],chars[i]];}
+  return chars.join("").slice(0,len);
+}
+function entropyBits(pw){
+  if(!pw)return 0; let pool=0;
+  if(/[a-z]/.test(pw))pool+=26; if(/[A-Z]/.test(pw))pool+=26; if(/[0-9]/.test(pw))pool+=10; if(/[^A-Za-z0-9]/.test(pw))pool+=32;
+  let bits=pw.length*Math.log2(pool||1);
+  if(/(.)\1\1/.test(pw))bits-=10; if(/(012|123|234|345|456|567|678|789|abc|bcd|cde|qwerty|password|letmein|admin|iloveyou|123456)/i.test(pw))bits-=18;
+  if(/^(.)\1+$/.test(pw))bits=Math.min(bits,8);
+  return Math.max(0,Math.round(bits));
+}
+function strength(pw){const b=entropyBits(pw);const score=Math.max(0,Math.min(100,Math.round(b/1.1)));
+  const label=b<35?"Weak":b<55?"Fair":b<75?"Strong":b<100?"Very strong":"Excellent";
+  const tips=[]; if(pw.length<12)tips.push("use 12+ characters"); if(!/[A-Z]/.test(pw))tips.push("add uppercase"); if(!/[a-z]/.test(pw))tips.push("add lowercase");
+  if(!/[0-9]/.test(pw))tips.push("add a digit"); if(!/[^A-Za-z0-9]/.test(pw))tips.push("add a symbol"); if(/(.)\1\1/.test(pw))tips.push("avoid repeats");
+  return {bits:b,score,label,tips};}
+globalThis.__test={generate,strength,entropyBits,randInt,WORDS,pools};
+if(typeof document!=="undefined"){
+const $=id=>document.getElementById(id); let mode="chars",timer=null,current="";
+let prefs={}; try{prefs=JSON.parse(localStorage.getItem("passforge-prefs")||"{}")}catch(e){}
+["len","upper","lower","digits","symbols","noAmb","autoClear"].forEach(id=>{if(prefs[id]!==undefined){const el=$(id); if(el.type==="checkbox")el.checked=prefs[id];else el.value=prefs[id];}});
+function opts(){return{mode,len:+$("len").value,words:Math.round(+$("len").value/4)+2,upper:$("upper").checked,lower:$("lower").checked,digits:$("digits").checked,symbols:$("symbols").checked,noAmb:$("noAmb").checked};}
+function savePrefs(){const p={};["len","upper","lower","digits","symbols","noAmb","autoClear"].forEach(id=>{const el=$(id);p[id]=el.type==="checkbox"?el.checked:el.value});localStorage.setItem("passforge-prefs",JSON.stringify(p));}
+function paint(bar,meta,pw){const s=strength(pw);bar.style.width=s.score+"%";bar.style.background=s.score<35?"#ff6b6b":s.score<60?"#ffd166":"#51cf66";
+  meta.textContent=pw?(`${s.label} · about ${s.bits} bits of entropy · ${pw.length} characters`+(s.tips.length?" · Tip: "+s.tips.join(", "):" · Nice mix.")):"";}
+function clearPw(){$("out").textContent="Cleared. Tap Forge for a new one.";current="";$("bar").style.width="0";$("meta").textContent="Nothing was saved.";$("hud").textContent="cleared";clearTimeout(timer);}
+function forge(){try{current=generate(opts());}catch(e){$("msg").textContent=e.message;return;}
+  $("out").textContent=current;paint($("bar"),$("meta"),current);$("msg").textContent="";$("hud").textContent=current.length+" chars";
+  clearTimeout(timer); if($("autoClear").checked)timer=setTimeout(clearPw,60000);}
+$("gen").onclick=forge;
+$("clear").onclick=()=>{clearPw();$("check").value="";paint($("cbar"),$("cmeta"),"");$("cmeta").textContent="Checked locally, as you type. Nothing leaves the phone.";};
+$("copy").onclick=async()=>{if(!current){$("msg").textContent="Forge one first.";return;}
+  try{await navigator.clipboard.writeText(current);$("msg").textContent="Copied. Paste it into your password manager.";}
+  catch(e){const t=document.createElement("textarea");t.value=current;document.body.appendChild(t);t.select();try{document.execCommand("copy");$("msg").textContent="Copied.";}catch(_){$("msg").textContent="Copy blocked — long-press the password to copy.";}t.remove();}};
+document.querySelectorAll("#mode .chip").forEach(c=>c.onclick=()=>{mode=c.dataset.m;document.querySelectorAll("#mode .chip").forEach(x=>x.classList.toggle("on",x===c));
+  $("charOpts").style.opacity=mode==="words"?.45:1;syncLen();});
+function syncLen(){$("lenLab").textContent=mode==="words"?("Words: "+opts().words+" (slide to change)"):"Length: "+$("len").value;}
+$("len").oninput=()=>{syncLen();savePrefs();};
+document.querySelectorAll("input[type=checkbox]").forEach(c=>c.onchange=savePrefs);
+$("check").oninput=e=>paint($("cbar"),$("cmeta"),e.target.value);
+$("showCheck").onclick=()=>{const c=$("check");c.type=c.type==="password"?"text":"password";};
+syncLen();forge();
+}
+</script></body></html>
